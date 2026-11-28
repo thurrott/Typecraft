@@ -249,7 +249,7 @@
 
     // Text node
     if (node.nodeType === Node.TEXT_NODE) {
-      return node.nodeValue;
+      return node.nodeValue.replace(/\u200B/g, '');
     }
 
     if (node.nodeType !== Node.ELEMENT_NODE) return '';
@@ -444,73 +444,209 @@
     }
 
     // Auto-transform markdown block shortcuts upon space
-    if (e.inputType === 'insertText' && e.data === ' ') {
+    if (e.inputType === 'insertText' && (e.data === ' ' || e.data === '\u00A0')) {
       handleBlockTransform();
     }
   });
 
+  function isAtStartOfContainer(node, container) {
+    try {
+      const r = document.createRange();
+      r.setStart(container, 0);
+      r.setEnd(node, 0);
+      return r.toString().replace(/\u00A0/g, ' ').trim() === '';
+    } catch {
+      return false;
+    }
+  }
+
+  function moveRemainingContent(fromEl, toEl) {
+    while (fromEl.firstChild) {
+      const child = fromEl.firstChild;
+      if (child.nodeType === Node.TEXT_NODE && child.nodeValue === '') {
+        fromEl.removeChild(child);
+        continue;
+      }
+      toEl.appendChild(child);
+    }
+    const hasContent = (toEl.textContent || '').length > 0 || toEl.querySelector('img, input, code, a, strong, em');
+    if (!hasContent) {
+      toEl.innerHTML = '<br>';
+    }
+    return hasContent;
+  }
+
+  function placeCaretAtStart(el) {
+    const sel = window.getSelection();
+    if (!sel) return;
+    const r = document.createRange();
+    if (el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE) {
+      r.setStart(el.firstChild, 0);
+    } else {
+      r.setStart(el, 0);
+    }
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+
+  function placeCaretInElement(el, atEnd = false) {
+    const sel = window.getSelection();
+    if (!sel) return;
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    r.collapse(!atEnd);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+
+  function replaceBlockElement(curBlock, node, newEl) {
+    if (curBlock && curBlock !== editor && curBlock.parentNode === editor) {
+      curBlock.replaceWith(newEl);
+    } else if (node && node.parentNode) {
+      node.parentNode.replaceChild(newEl, node);
+    } else {
+      editor.appendChild(newEl);
+    }
+  }
+
   function handleBlockTransform() {
     const sel = window.getSelection();
-    if (!sel.rangeCount) return;
+    if (!sel || !sel.rangeCount) return;
     const range = sel.getRangeAt(0);
     const node = range.startContainer;
     if (node.nodeType !== Node.TEXT_NODE) return;
 
-    const text = node.nodeValue;
+    // Never transform markdown syntax inside code blocks
+    if (node.parentElement && node.parentElement.closest('pre')) return;
+
+    const text = node.nodeValue || '';
     const offset = range.startOffset;
+    const prefix = text.slice(0, offset).replace(/\u00A0/g, ' ');
+    const li = node.parentElement ? node.parentElement.closest('li') : null;
+    const curBlock = getActiveBlock();
+    const container = (li && editor.contains(li)) ? li : (curBlock || editor);
+
+    if (!isAtStartOfContainer(node, container)) return;
+
+    // Task list inside an existing bullet item: typing "[ ] " or "[x] " after "- "
+    if (li && editor.contains(li) && !li.classList.contains('task-item')) {
+      const liTaskMatch = prefix.match(/^\[([ xX]?)\] $/);
+      if (liTaskMatch) {
+        const checked = liTaskMatch[1].toLowerCase() === 'x';
+        const remainder = text.slice(offset);
+        li.className = `task-item${checked ? ' completed' : ''}`;
+        li.innerHTML = `<input type="checkbox"${checked ? ' checked' : ''}><span></span>`;
+        const span = li.querySelector('span');
+        if (remainder) {
+          span.textContent = remainder;
+          placeCaretInElement(span, false);
+        } else {
+          span.appendChild(document.createTextNode('\u200B'));
+          placeCaretInElement(span, true);
+        }
+        updateStatistics();
+        return;
+      }
+    }
+
+    if (li) return;
 
     // Check heading: # , ## , ###
-    const hMatch = text.slice(0, offset).match(/^(#{1,6})\s$/);
+    const hMatch = prefix.match(/^(#{1,6}) $/);
     if (hMatch) {
       const level = hMatch[1].length;
-      document.execCommand('formatBlock', false, `h${level}`);
-      // Remove the prefix
-      const selAfter = window.getSelection();
-      if (selAfter.rangeCount) {
-        const curBlock = getActiveBlock();
-        if (curBlock) {
-          curBlock.innerHTML = curBlock.innerHTML.replace(/^(#{1,6})(&nbsp;|\s)/, '');
-        }
+      node.deleteData(0, offset);
+      headingIdCounter++;
+      const heading = document.createElement(`h${level}`);
+      heading.id = `heading-${headingIdCounter}`;
+      if (curBlock && curBlock !== editor) {
+        moveRemainingContent(curBlock, heading);
+      } else {
+        heading.textContent = node.nodeValue || '';
+        if (!heading.textContent) heading.innerHTML = '<br>';
       }
+      replaceBlockElement(curBlock, node, heading);
+      placeCaretAtStart(heading);
+      updateOutline();
+      updateStatistics();
       return;
     }
 
     // Check Blockquote: >
-    if (/^>\s$/.test(text.slice(0, offset))) {
-      document.execCommand('formatBlock', false, 'blockquote');
-      const curBlock = getActiveBlock();
-      if (curBlock) {
-        curBlock.innerHTML = curBlock.innerHTML.replace(/^>(&nbsp;|\s)/, '');
+    if (prefix === '> ') {
+      node.deleteData(0, offset);
+      const bq = document.createElement('blockquote');
+      const p = document.createElement('p');
+      if (curBlock && curBlock !== editor) {
+        moveRemainingContent(curBlock, p);
+      } else {
+        p.textContent = node.nodeValue || '';
+        if (!p.textContent) p.innerHTML = '<br>';
       }
+      bq.appendChild(p);
+      replaceBlockElement(curBlock, node, bq);
+      placeCaretAtStart(p);
+      updateStatistics();
       return;
     }
 
     // Check Unordered List: - or *
-    if (/^([-\*])\s$/.test(text.slice(0, offset))) {
-      document.execCommand('insertUnorderedList', false, null);
-      const curBlock = getActiveBlock();
-      if (curBlock) {
-        curBlock.innerHTML = curBlock.innerHTML.replace(/^([-\*])(&nbsp;|\s)/, '');
+    if (prefix === '- ' || prefix === '* ') {
+      node.deleteData(0, offset);
+      const ul = document.createElement('ul');
+      const item = document.createElement('li');
+      if (curBlock && curBlock !== editor) {
+        moveRemainingContent(curBlock, item);
+      } else {
+        item.textContent = node.nodeValue || '';
+        if (!item.textContent) item.innerHTML = '<br>';
       }
+      ul.appendChild(item);
+      replaceBlockElement(curBlock, node, ul);
+      placeCaretAtStart(item);
+      updateStatistics();
       return;
     }
 
     // Check Ordered List: 1.
-    if (/^1\.\s$/.test(text.slice(0, offset))) {
-      document.execCommand('insertOrderedList', false, null);
-      const curBlock = getActiveBlock();
-      if (curBlock) {
-        curBlock.innerHTML = curBlock.innerHTML.replace(/^1\.(&nbsp;|\s)/, '');
+    if (prefix === '1. ') {
+      node.deleteData(0, offset);
+      const ol = document.createElement('ol');
+      const item = document.createElement('li');
+      if (curBlock && curBlock !== editor) {
+        moveRemainingContent(curBlock, item);
+      } else {
+        item.textContent = node.nodeValue || '';
+        if (!item.textContent) item.innerHTML = '<br>';
       }
+      ol.appendChild(item);
+      replaceBlockElement(curBlock, node, ol);
+      placeCaretAtStart(item);
+      updateStatistics();
       return;
     }
 
-    // Check Task List: - [ ]
-    if (/^-\s\[\s?\]\s$/.test(text.slice(0, offset))) {
-      const curBlock = getActiveBlock();
-      if (curBlock) {
-        curBlock.outerHTML = '<ul><li class="task-item"><input type="checkbox"><span>&nbsp;</span></li></ul>';
-      }
+    // Check Task List: - [ ] or - [x]
+    const taskMatch = prefix.match(/^- \[([ xX]?)\] $/);
+    if (taskMatch) {
+      const checked = taskMatch[1].toLowerCase() === 'x';
+      node.deleteData(0, offset);
+      const ul = document.createElement('ul');
+      const taskLi = document.createElement('li');
+      taskLi.className = `task-item${checked ? ' completed' : ''}`;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = checked;
+      const span = document.createElement('span');
+      const remainder = curBlock && curBlock !== editor ? curBlock.textContent : node.nodeValue;
+      span.textContent = remainder || '\u200B';
+      taskLi.appendChild(cb);
+      taskLi.appendChild(span);
+      ul.appendChild(taskLi);
+      replaceBlockElement(curBlock, node, ul);
+      placeCaretInElement(span, !remainder);
+      updateStatistics();
       return;
     }
   }
