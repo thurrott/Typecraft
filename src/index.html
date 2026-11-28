@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typecraft</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-ui-theme="default">
+  <div id="app-root">
+    <!-- Top MaterialToolbar -->
+    <header id="toolbar" role="banner">
+      <button id="btnMenu" class="icon-btn nav-btn" title="Open Sidebar" aria-label="Open Sidebar">
+        <svg viewBox="0 0 24 24"><path d="M3,18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      </button>
+      <div id="toolbarTitle" class="toolbar-title">Typecraft</div>
+      <div class="toolbar-actions">
+        <button id="actionNew" class="icon-btn" title="New (Ctrl+N)" aria-label="New">
+          <svg viewBox="0 0 24 24"><path d="M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </button>
+        <button id="actionOpen" class="icon-btn" title="Open (Ctrl+O)" aria-label="Open">
+          <svg viewBox="0 0 24 24"><path d="M10,4H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z"/></svg>
+        </button>
+        <button id="actionSave" class="icon-btn" title="Save (Ctrl+S)" aria-label="Save">
+          <svg viewBox="0 0 24 24"><path d="M17,3H5c-1.11,0 -2,0.9 -2,2v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V7l-4,-4zm-5,16c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zm3,-10H5V5h10v4z"/></svg>
+        </button>
+        <button id="actionSearch" class="icon-btn" title="Search (Ctrl+F)" aria-label="Search">
+          <svg viewBox="0 0 24 24"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zm-6,0C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"/></svg>
+        </button>
+        <button id="actionOutline" class="icon-btn" title="Table of Contents" aria-label="Table of Contents">
+          <svg viewBox="0 0 24 24"><path d="M3,9h14V7H3v2zm0,4h14v-2H3v2zm0,4h14v-2H3v2zm16,0h2v-2h-2v2zm0,-10v2h2V7h-2zm0,6h2v-2h-2v2z"/></svg>
+        </button>
+        <div class="overflow-wrapper">
+          <button id="actionOverflow" class="icon-btn" title="More options" aria-label="More options" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zm0,2c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zm0,6c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/></svg>
+          </button>
+
+          <!-- Overflow Popup Menu (matches res/menu/main_menu.xml) -->
+          <div id="overflowMenu" class="popup-menu hidden" role="menu">
+            <button class="menu-item checkable" id="menuFocusMode" role="menuitemcheckbox" aria-checked="false">
+              <span>Focus Mode</span>
+              <span class="menu-checkbox" aria-hidden="true"></span>
+            </button>
+            <button class="menu-item checkable" id="menuTypewriterMode" role="menuitemcheckbox" aria-checked="false">
+              <span>Typewriter Mode</span>
+              <span class="menu-checkbox" aria-hidden="true"></span>
+            </button>
+            <button class="menu-item checkable" id="menuFormattingToolbar" role="menuitemcheckbox" aria-checked="true">
+              <span>Formatting Toolbar</span>
+              <span class="menu-checkbox" aria-hidden="true"></span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <div class="menu-submenu-trigger" id="submenuThemeTrigger">
+              <button class="menu-item" role="menuitem" aria-haspopup="true">
+                <span>Theme</span>
+                <span class="submenu-arrow">&#9656;</span>
+              </button>
+              <div class="submenu-panel" id="submenuTheme" role="menu">
+                <button class="menu-item radio-item" data-theme="default" role="menuitemradio">
+                  <span>Typora Classic (Light)</span>
+                  <span class="radio-dot"></span>
+                </button>
+                <button class="menu-item radio-item" data-theme="dark" role="menuitemradio">
+                  <span>Nord Dark</span>
+                  <span class="radio-dot"></span>
+                </button>
+                <button class="menu-item radio-item" data-theme="sepia" role="menuitemradio">
+                  <span>iA Warm Sepia</span>
+                  <span class="radio-dot"></span>
+                </button>
+                <button class="menu-item radio-item" data-theme="monochrome" role="menuitemradio">
+                  <span>Monochrome Minimal</span>
+                  <span class="radio-dot"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu-submenu-trigger" id="submenuFontTrigger">
+              <button class="menu-item" role="menuitem" aria-haspopup="true">
+                <span>Typography Font</span>
+                <span class="submenu-arrow">&#9656;</span>
+              </button>
+              <div class="submenu-panel" id="submenuFont" role="menu">
+                <button class="menu-item radio-item" data-font="sans" role="menuitemradio">
+                  <span>Modern Sans</span>
+                  <span class="radio-dot"></span>
+                </button>
+                <button class="menu-item radio-item" data-font="mono" role="menuitemradio">
+                  <span>iA Monospace / Duospace</span>
+                  <span class="radio-dot"></span>
+                </button>
+                <button class="menu-item radio-item" data-font="serif" role="menuitemradio">
+                  <span>Editorial Serif</span>
+                  <span class="radio-dot"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" id="menuSaveAs" role="menuitem">
+              <span>Save As...</span>
+              <span class="menu-shortcut">Ctrl+Shift+S</span>
+            </button>
+            <button class="menu-item" id="menuExportHtml" role="menuitem">
+              <span>Export to HTML</span>
+            </button>
+            <button class="menu-item" id="menuExportPdf" role="menuitem">
+              <span>Export to PDF</span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" id="menuAbout" role="menuitem">
+              <span>About Typecraft</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Formatting Toolbar (matches activity_main.xml) -->
+    <div id="formattingToolbar" role="toolbar" aria-label="Formatting">
+      <button id="btnP" class="fmt-text-btn" title="Paragraph / Clear Formatting (Ctrl+0)" aria-label="Paragraph">P</button>
+      <button id="btnH1" class="fmt-text-btn" title="Heading 1 (Ctrl+1)">H1</button>
+      <button id="btnH2" class="fmt-text-btn" title="Heading 2 (Ctrl+2)">H2</button>
+      <button id="btnH3" class="fmt-text-btn" title="Heading 3 (Ctrl+3)">H3</button>
+      <div class="fmt-divider"></div>
+      <button id="btnBold" class="fmt-icon-btn" title="Bold (Ctrl+B)" aria-label="Bold">
+        <svg viewBox="0 0 24 24"><path d="M15.6,10.79c0.97,-0.67 1.65,-1.77 1.65,-2.79 0,-2.26 -1.75,-4 -4,-4H7v14h7.04c2.09,0 3.71,-1.7 3.71,-3.79 0,-1.52 -0.86,-2.82 -2.15,-3.42zM10,6.5h3c0.83,0 1.5,0.67 1.5,1.5s-0.67,1.5 -1.5,1.5h-3v-3zm3.5,9H10v-3h3.5c0.83,0 1.5,0.67 1.5,1.5s-0.67,1.5 -1.5,1.5z"/></svg>
+      </button>
+      <button id="btnItalic" class="fmt-icon-btn" title="Italic (Ctrl+I)" aria-label="Italic">
+        <svg viewBox="0 0 24 24"><path d="M10,4v3h2.21l-3.42,8H6v3h8v-3h-2.21l3.42,-8H18V4z"/></svg>
+      </button>
+      <button id="btnLink" class="fmt-icon-btn" title="Insert Link (Ctrl+K)" aria-label="Insert Link">
+        <svg viewBox="0 0 24 24"><path d="M3.9,12c0,-1.71 1.39,-3.1 3.1,-3.1h4V7H7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5h4v-1.9H7c-1.71,0 -3.1,-1.39 -3.1,-3.1zM8,13h8v-2H8v2zm9,-6h-4v1.9h4c1.71,0 3.1,1.39 3.1,3.1s-1.39,3.1 -3.1,3.1h-4V17h4c2.76,0 5,-2.24 5,-5s-2.24,-5 -5,-5z"/></svg>
+      </button>
+      <button id="btnCode" class="fmt-icon-btn" title="Code Block" aria-label="Code Block">
+        <svg viewBox="0 0 24 24"><path d="M9.4,16.6L4.8,12l4.6,-4.6L8,6l-6,6 6,6 1.4,-1.4zm5.2,0l4.6,-4.6 -4.6,-4.6L16,6l6,6 -6,6 -1.4,-1.4z"/></svg>
+      </button>
+      <button id="btnTable" class="fmt-icon-btn" title="Table" aria-label="Table">
+        <svg viewBox="0 0 24 24"><path d="M20,3H4c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zm0,2v3H4V5h16zm-9,5v4H4v-4h7zm2,0h7v4h-7v-4zm-2,6v4H4v-4h7zm2,0h7v4h-7v-4z"/></svg>
+      </button>
+      <button id="btnTaskList" class="fmt-icon-btn" title="Task List" aria-label="Task List">
+        <svg viewBox="0 0 24 24"><path d="M19,3H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2zm0,16H5V5h14v14zM17.99,9l-1.41,-1.42 -6.59,6.59 -2.58,-2.57 -1.42,1.41 4,4z"/></svg>
+      </button>
+      <button id="btnBulletList" class="fmt-icon-btn" title="Bullet List" aria-label="Bullet List">
+        <svg viewBox="0 0 24 24"><path d="M4,10.5c-0.83,0 -1.5,0.67 -1.5,1.5s0.67,1.5 1.5,1.5 1.5,-0.67 1.5,-1.5 -0.67,-1.5 -1.5,-1.5zm0,-6c-0.83,0 -1.5,0.67 -1.5,1.5S3.17,7.5 4,7.5 5.5,6.83 5.5,6 4.83,4.5 4,4.5zm0,12c-0.83,0 -1.5,0.68 -1.5,1.5s0.68,1.5 1.5,1.5 1.5,-0.68 1.5,-1.5 -0.67,-1.5 -1.5,-1.5zM7,19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></svg>
+      </button>
+      <button id="btnQuote" class="fmt-icon-btn" title="Quote" aria-label="Quote">
+        <svg viewBox="0 0 24 24"><path d="M6,17h3l2,-4V7H5v6h3zm8,0h3l2,-4V7h-6v6h3z"/></svg>
+      </button>
+      <button id="btnMath" class="fmt-icon-btn" title="Math Block" aria-label="Math Block">
+        <svg viewBox="0 0 24 24"><path d="M18,4H6v2l6.5,6L6,18v2h12v-3h-7l5,-5 -5,-5h7V4z"/></svg>
+      </button>
+      <div class="fmt-divider"></div>
+      <button id="btnUndo" class="fmt-icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">
+        <svg viewBox="0 0 24 24"><path d="M12.5,8c-2.65,0 -5.05,0.99 -6.9,2.6L2,7v9h9l-3.62,-3.62c1.39,-1.16 3.16,-1.88 5.12,-1.88 3.54,0 6.55,2.31 7.6,5.5l2.37,-0.78C21.08,11.03 17.15,8 12.5,8z"/></svg>
+      </button>
+      <button id="btnRedo" class="fmt-icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo">
+        <svg viewBox="0 0 24 24"><path d="M18.4,10.6C16.55,8.99 14.15,8 11.5,8c-4.65,0 -8.58,3.03 -9.96,7.22L3.9,16c1.05,-3.19 4.05,-5.5 7.6,-5.5 1.95,0 3.73,0.72 5.12,1.88L13,16h9V7l-3.6,3.6z"/></svg>
+      </button>
+    </div>
+
+    <div class="horizontal-divider"></div>
+
+    <!-- Collapsible Search Bar (matches activity_main.xml) -->
+    <div id="searchBar" class="hidden" role="search">
+      <input id="etSearch" type="text" placeholder="Find in document..." autocomplete="off" spellcheck="false">
+      <button id="btnSearchPrev" class="search-icon-btn" title="Previous (Shift+Enter)" aria-label="Previous">
+        <svg viewBox="0 0 24 24"><path d="M7.41,15.41L12,10.83l4.59,4.58L18,14l-6,-6 -6,6z"/></svg>
+      </button>
+      <button id="btnSearchNext" class="search-icon-btn" title="Next (Enter)" aria-label="Next">
+        <svg viewBox="0 0 24 24"><path d="M7.41,8.59L12,13.17l4.59,-4.58L18,10l-6,6 -6,-6z"/></svg>
+      </button>
+      <button id="btnSearchClose" class="search-icon-btn" title="Close Search (Esc)" aria-label="Close Search">
+        <svg viewBox="0 0 24 24"><path d="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/></svg>
+      </button>
+    </div>
+
+    <!-- Main Editor Frame (runs exact Android assets/editor/editor.html) -->
+    <main id="editorContainer">
+      <iframe id="editorFrame" src="../assets/editor/editor.html" title="Typecraft Editor"></iframe>
+    </main>
+
+    <div class="horizontal-divider"></div>
+
+    <!-- Bottom Status Bar (matches activity_main.xml) -->
+    <footer id="statusBar" role="contentinfo">
+      <div id="tvStats">0 words &nbsp;&bull;&nbsp; 0 chars &nbsp;&bull;&nbsp; 0 min read</div>
+      <div id="tvCursorPos">Ln 1, Col 1</div>
+      <div id="tvSaveStatus">Saved</div>
+    </footer>
+  </div>
+
+  <!-- Slide-out Navigation Drawer (matches activity_main.xml sidebarDrawer) -->
+  <div id="drawerBackdrop" class="hidden" aria-hidden="true"></div>
+  <aside id="sidebarDrawer" class="closed" aria-label="Document Outline and Recent Files">
+    <div class="drawer-header">
+      <div class="drawer-title">Typecraft</div>
+      <div class="drawer-subtitle">WYSIWYG Markdown Editor</div>
+      <button id="btnDrawerNewFile" class="tonal-btn">New Document</button>
+    </div>
+    <div class="drawer-scroll">
+      <div class="drawer-section-header">DOCUMENT OUTLINE</div>
+      <div id="rvOutline" class="outline-list"></div>
+      <div id="tvEmptyOutline" class="empty-outline">No headings in document</div>
+
+      <div class="drawer-divider"></div>
+
+      <div class="drawer-section-header">RECENT DOCUMENTS</div>
+      <div id="rvRecentFiles" class="recent-list"></div>
+      <div id="tvEmptyRecents" class="empty-outline hidden">No recent documents</div>
+    </div>
+  </aside>
+
+  <!-- Insert Link Dialog (matches dialog_insert_link.xml) -->
+  <div id="linkDialogOverlay" class="dialog-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="linkDialogTitle">
+    <div class="material-dialog">
+      <h2 id="linkDialogTitle" class="dialog-title">Insert Link</h2>
+      <div class="dialog-body">
+        <div class="outlined-field">
+          <label for="etLinkText">Link Text (optional)</label>
+          <input id="etLinkText" type="text" placeholder="Display text" autocomplete="off">
+        </div>
+        <div class="outlined-field">
+          <label for="etLinkUrl">Web Address / URL</label>
+          <input id="etLinkUrl" type="url" value="https://" placeholder="https://example.com" autocomplete="off">
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="btnLinkCancel" class="dialog-text-btn">Cancel</button>
+        <button id="btnLinkInsert" class="dialog-primary-btn">Insert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Android Toast equivalent) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
